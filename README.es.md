@@ -4,6 +4,8 @@
 
 **[Demo en vivo](https://huggingface.co/spaces/JesusRLGonzalez/predix)** | **[Página del proyecto](https://jesusrlgonzalez.github.io/predix/)**
 
+> **¿Tienes este problema?** Este repositorio es una muestra abierta del método. Mira [el problema y lo que propongo](https://jesusrlgonzalez.github.io/landing/soluciones/cuanto-producto-dejo-en-cada-tienda/) o mis [productos y servicios](https://jesusrlgonzalez.github.io/landing/productos/).
+
 **Cuánto pedir cada lunes y jueves en una tienda de abarrotes, a partir de la demanda real y no solo de lo que se alcanzó a vender.**
 
 Python (pandas, statsmodels, SciPy) · binomial negativa censurada · simulación de inventario · Streamlit

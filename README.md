@@ -4,6 +4,8 @@
 
 **[Live demo](https://huggingface.co/spaces/JesusRLGonzalez/predix)** | **[Project page](https://jesusrlgonzalez.github.io/predix/)**
 
+> **Do you have this problem?** This repository is an open sample of the method. See [the problem and what I propose](https://jesusrlgonzalez.github.io/landing/soluciones/cuanto-producto-dejo-en-cada-tienda/) or my [products and services](https://jesusrlgonzalez.github.io/landing/productos/) (Spanish).
+
 **How much to order every Monday and Thursday in a corner grocery store, based on real demand and not only on what the store managed to sell.**
 
 Python (pandas, statsmodels, SciPy) · censored negative binomial · inventory simulation · Streamlit
