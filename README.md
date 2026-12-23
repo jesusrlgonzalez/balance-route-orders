@@ -2,7 +2,7 @@
 
 *English · [Español](README.es.md)*
 
-**[Live demo](https://huggingface.co/spaces/JesusRLGonzalez/predix)** | **[Project page](https://jesusrlgonzalez.github.io/predix/)**
+**[Live demo](https://huggingface.co/spaces/JesusRLGonzalez/predix)** | **[Project page](https://jesusrlgonzalez.github.io/balance-route-orders/)**
 
 > **Do you have this problem?** This repository is an open sample of the method. See [the problem and what I propose](https://jesusrlgonzalez.github.io/landing/soluciones/cuanto-producto-dejo-en-cada-tienda/) or my [products and services](https://jesusrlgonzalez.github.io/landing/productos/) (Spanish).
 
@@ -65,7 +65,7 @@ The full analysis is in [`notebooks/analisis_predix.ipynb`](notebooks/analisis_p
 
 ## Route order app (MVP)
 
-**[Open the app](https://jesusrlgonzalez.github.io/predix/ruta/)** · works offline after the first visit · data stay on the device
+**[Open the app](https://jesusrlgonzalez.github.io/balance-route-orders/ruta/)** · works offline after the first visit · data stay on the device
 
 For distributors and route sales that set each store's order. Upload the visit history (CSV: date, store, product, units left, expired units collected, sold out on arrival) and get:
 

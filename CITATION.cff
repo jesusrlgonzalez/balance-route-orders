@@ -8,8 +8,8 @@ authors:
 license: MIT
 version: "1.2.0"
 date-released: "2026-10-16"
-repository-code: "https://github.com/jesusrlgonzalez/predix"
-url: "https://jesusrlgonzalez.github.io/predix/"
+repository-code: "https://github.com/jesusrlgonzalez/balance-route-orders"
+url: "https://jesusrlgonzalez.github.io/balance-route-orders/"
 keywords:
   - demand forecasting
   - inventory optimization

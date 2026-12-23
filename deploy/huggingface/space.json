@@ -17,6 +17,6 @@
   ],
   "short_description": "How much a corner shop should order (synthetic data)",
   "summary": "Suggested order per store and product, the 14-day forecast and a comparison of both ordering rules (synthetic data).",
-  "repo": "predix",
+  "repo": "balance-route-orders",
   "license": "mit"
 }
