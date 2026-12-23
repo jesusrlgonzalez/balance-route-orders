@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or its evidence, please cite it as below."
-title: "Predix: censored demand forecasting and inventory policy for grocery stores"
+title: "Balance: censored demand forecasting and inventory policy for grocery stores"
 type: software
 authors:
   - family-names: "González"

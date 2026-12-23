@@ -1,6 +1,6 @@
 {
-  "name": "Predix: pedido sugerido por ruta",
-  "short_name": "Predix ruta",
+  "name": "Balance: pedido sugerido por ruta",
+  "short_name": "Balance ruta",
   "lang": "es-MX",
   "start_url": "./",
   "display": "standalone",

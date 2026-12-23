@@ -336,7 +336,7 @@ function viewDiseno() {
   const sw = ([name, hex, use]) => `<div class="swatch"><i style="background:${hex}"></i><b>${name}</b><code>${hex}</code>${use ? `<span class="hint">${use}</span>` : ''}</div>`;
   return `<div class="page stack">
     <h1>Señal de campo</h1>
-    <p class="lede">Sistema visual de Predix, inspirado en la señalización vial y los chalecos de alta visibilidad: fondo blanco, negro y un solo amarillo para la acción. Es el que mejor se lee a pleno sol y con una mano; el texto principal tiene contraste de 19:1. Fuente: archivo de Figma «Predix · MVP 3 Pedido sugerido por ruta», propuesta B.</p>
+    <p class="lede">Sistema visual de Balance, inspirado en la señalización vial y los chalecos de alta visibilidad: fondo blanco, negro y un solo amarillo para la acción. Es el que mejor se lee a pleno sol y con una mano; el texto principal tiene contraste de 19:1. Fuente: archivo de Figma «Predix · MVP 3 Pedido sugerido por ruta», propuesta B.</p>
     <section class="panel"><h2 class="section-title">Paleta</h2><div class="swatches">${PALETTE.map(sw).join('')}</div>
       <h2 class="section-title" style="margin-top:20px">Apoyo</h2><div class="swatches">${SUPPORT.map(sw).join('')}</div></section>
     <section class="panel"><h2 class="section-title">Tipografía</h2>

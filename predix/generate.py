@@ -44,8 +44,11 @@ def expected_demand(dates, store, product, price):
             * (np.asarray(price) / p0) ** elasticity)
 
 
-def simulate_inventory(dates, demand, shelf_life, order_up_to, initial):
-    """Inventario FIFO con caducidad; order_up_to(i, stock) devuelve el nivel objetivo del día de revisión."""
+def simulate_inventory(dates, demand, shelf_life, order_up_to, initial, sales=None):
+    """Inventario FIFO con caducidad; order_up_to(i, stock) devuelve el nivel objetivo del día de revisión.
+
+    `sales`: lista opcional que recibe la venta de cada día antes de decidir el pedido, para reglas que dependen
+    de lo que ellas mismas vendieron."""
     lots, pending, rows = deque([[shelf_life, initial]]), 0, []
     for i, day in enumerate(dates):
         received, pending = pending, 0
@@ -64,6 +67,8 @@ def simulate_inventory(dates, demand, shelf_life, order_up_to, initial):
             if lots[0][1] == 0:
                 lots.popleft()
         closing = opening - sold
+        if sales is not None:
+            sales.append(sold)
         order = max(0, int(order_up_to(i, closing)) - closing) if day.dayofweek in REVIEW_DAYS else 0
         pending = order
         rows.append((opening, received, waste, sold, closing, order))

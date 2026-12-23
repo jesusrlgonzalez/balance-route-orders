@@ -1,12 +1,51 @@
-# Predix: demand and inventory for small grocery stores
+# Balance: how much do I leave at each store?
 
-*English · [Español](README.es.md)*
+*English · [Español](README.es.md) · [Deutsch](README.de.md)*
 
-**[Live demo](https://huggingface.co/spaces/JesusRLGonzalez/predix)** | **[Project page](https://jesusrlgonzalez.github.io/balance-route-orders/)**
+**[Try it](https://huggingface.co/spaces/JesusRLGonzalez/predix)** (Spanish) | **[Route app for the phone](https://jesusrlgonzalez.github.io/balance-route-orders/ruta/)** (Spanish) | **[Project page](https://jesusrlgonzalez.github.io/balance-route-orders/)**
 
-> **Do you have this problem?** This repository is an open sample of the method. See [the problem and what I propose](https://jesusrlgonzalez.github.io/landing/soluciones/cuanto-producto-dejo-en-cada-tienda/) or my [products and services](https://jesusrlgonzalez.github.io/landing/productos/) (Spanish).
+**The question.** A store orders milk, bread and eggs every Monday and Thursday. How much should it order?
 
-**How much to order every Monday and Thursday in a corner grocery store, based on real demand and not only on what the store managed to sell.**
+**The answer: what people will want, not what sold last week.** In the example stores, ordering from a forecast costs 46 % less than the rule the owner already uses. The stores and their figures are **synthetic**: they show the method and are not a result with a client.
+
+## How I thought about it
+
+1. **What it looked like.** Ordering what sold last week would be enough.
+2. **What stopped me.** If the bread runs out at noon, recorded sales are lower than demand. The next order is smaller, and it runs out sooner.
+3. **What I compared it with.** That rule, and the owner's, which is already reasonable: always top up to the same level.
+4. **What I ruled out.** Claiming that the saving comes from how I treat sold-out days. I tested it: here something sells out on only 3 % of days, and a model that ignores this saves just as much (a cost of MXN 21,401 against 22,826).
+5. **What I would do.** Record at each visit whether the product had already sold out. When that is frequent, the correction does change the order: on the example route, with 38 % of visits sold out, the error drops from 18 % to 10 %.
+
+## What if I just order what sold last week?
+
+With the same demand, July to December:
+
+| Rule | Cost of poor replenishment (MXN) |
+|---|---:|
+| What sold last week | 220,489 |
+| The same, with the best margin for each product | 54,320 |
+| The owner's current rule | 42,119 |
+| Order from the forecast | **22,826** |
+
+The first rule starts by selling 97 % of what people wanted and ends the year at 63 %. In the demo, tab «Política de inventario», you can move the margin and watch the decline week by week. The forecast figure changes by about 60 pesos depending on library versions.
+
+![What people wanted, what sold with the forecast and what sold ordering last week's sales](reports/figures/semana_pasada.png)
+
+## What it would take in your company
+
+| You need | Detail |
+|---|---|
+| Visits | Date, store, product, units left and expired units collected |
+| One mark | Whether the product had sold out on arrival. Almost nobody records it |
+| One person | Whoever decides the order and can test it in half of the stores |
+
+**Does this happen where you work?** [Write to me](https://jesusrlgonzalez.github.io/landing/productos/) (Spanish).
+
+> **Provenance.** Version 2 of a personal project started in October 2026, previously called "Predix". The history keeps the original dates; author details were unified.
+
+---
+
+# Technical detail
 
 Python (pandas, statsmodels, SciPy) · censored negative binomial · inventory simulation · Streamlit
 
@@ -16,7 +55,7 @@ Python (pandas, statsmodels, SciPy) · censored negative binomial · inventory s
 
 **With the current rule ("top up to X units on Mondays and Thursdays"), on 6 Mondays out of 10 each store runs out of milk, bread or eggs before closing, while it throws away 3 % of the bread. An order computed from the demand forecast cuts the cost of poor replenishment by 46 % and frees 30 % of the capital tied up in inventory.**
 
-| Indicator, July–December 2025 (simulation with the same demand) | Current rule | Predix | Change |
+| Indicator, July–December 2025 (simulation with the same demand) | Current rule | Proposed | Change |
 |---|---|---|---|
 | Units not sold (lost sales) | 2,195 | 831 | −62 % |
 | Stock-out days (store × product) | 104 | 74 | −29 % |
@@ -83,9 +122,7 @@ On the bundled simulated route (23 stores, 5 products, 12 weeks of Monday/Thursd
 - **Suggested order:** for each ordering day, closing inventory, expected demand until the next delivery, target level and suggested order against the current rule's. Downloadable as CSV.
 - **Forecast:** 14 days ahead with an 80 % interval, by store and product.
 - **Patterns:** day of week, payday fortnight and all model effects.
-- **Inventory policy:** simulation of both rules, with a control to change each product's service level.
-
-![Dashboard: inventory policy](reports/figures/tablero.png)
+- **Inventory policy:** simulation of both rules, with a control to change each product's service level, and the comparison with ordering last week's sales.
 
 ## How to run it
 
@@ -95,7 +132,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 
 python -m predix.generate          # optional: regenerate data/ (fixed seed)
-pytest                             # 14 tests: data, model and inventory
+pytest                             # 19 tests: data, model, inventory and last week's rule
 streamlit run streamlit_app.py
 jupyter lab notebooks/analisis_predix.ipynb
 ```
@@ -108,6 +145,7 @@ jupyter lab notebooks/analisis_predix.ipynb
 │   ├── generate.py    # simulated demand + FIFO inventory with expiry
 │   ├── model.py       # censored negative binomial, forecast and reference methods
 │   ├── inventory.py   # current rule, dynamic target level, simulation and service-level tuning
+│   ├── semana_pasada.py  # the "last week" rule, simulated on its own sales
 │   └── plots.py
 ├── data/              # ventas_diarias.csv (10,965 rows) and catalogo.csv
 ├── notebooks/

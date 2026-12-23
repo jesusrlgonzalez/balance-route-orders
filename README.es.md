@@ -1,12 +1,51 @@
-# Predix: demanda e inventario para abarrotes
+# Balance: ¿cuánto dejo en cada tienda?
 
-*[English](README.md) · Español*
+*[English](README.md) · Español · [Deutsch](README.de.md)*
 
-**[Demo en vivo](https://huggingface.co/spaces/JesusRLGonzalez/predix)** | **[Página del proyecto](https://jesusrlgonzalez.github.io/balance-route-orders/)**
+**[Pruébalo](https://huggingface.co/spaces/JesusRLGonzalez/predix)** | **[App de ruta para el celular](https://jesusrlgonzalez.github.io/balance-route-orders/ruta/)** | **[Página del proyecto](https://jesusrlgonzalez.github.io/balance-route-orders/)**
 
-> **¿Tienes este problema?** Este repositorio es una muestra abierta del método. Mira [el problema y lo que propongo](https://jesusrlgonzalez.github.io/landing/soluciones/cuanto-producto-dejo-en-cada-tienda/) o mis [productos y servicios](https://jesusrlgonzalez.github.io/landing/productos/).
+**La pregunta.** Una tienda pide leche, pan y huevo cada lunes y jueves. ¿Cuánto pide?
 
-**Cuánto pedir cada lunes y jueves en una tienda de abarrotes, a partir de la demanda real y no solo de lo que se alcanzó a vender.**
+**La respuesta: lo que la gente va a querer, no lo que se vendió la semana pasada.** En las tiendas de ejemplo, pedir con un pronóstico cuesta 46 % menos que la regla que ya usa el dueño. Las tiendas y sus cifras son **sintéticas**: sirven para enseñar el método, no son un resultado con un cliente.
+
+## Cómo lo pensé
+
+1. **Lo que parecía.** Bastaba con pedir lo que se vendió la semana pasada.
+2. **Lo que me detuvo.** Si el pan se agota a mediodía, la venta registrada es menor que la demanda. La semana siguiente se pide menos, y se agota antes.
+3. **Contra qué lo comparé.** Contra esa regla y contra la del dueño, que ya es razonable: surtir siempre hasta un mismo nivel.
+4. **Lo que descarté.** Decir que el ahorro viene de mi forma de tratar los días agotados. Lo probé: aquí solo el 3 % de los días se agota algo, y un modelo que no los corrige ahorra lo mismo (21,401 contra 22,826 pesos de costo).
+5. **Lo que haría.** Anotar en cada visita si el producto ya estaba agotado. Cuando eso pasa seguido, la corrección sí cambia el pedido: en la ruta de ejemplo, con 38 % de visitas agotadas, el error baja de 18 % a 10 %.
+
+## ¿Y si solo pido lo de la semana pasada?
+
+Con la misma demanda, de julio a diciembre:
+
+| Regla | Costo de reponer mal (pesos) |
+|---|---:|
+| Lo vendido la semana pasada | 220,489 |
+| Lo mismo, con el mejor margen para cada producto | 54,320 |
+| La regla actual del dueño | 42,119 |
+| Pedido con pronóstico | **22,826** |
+
+La primera regla empieza vendiendo 97 % de lo que la gente quería y termina el año en 63 %. En la demo, pestaña «Política de inventario», puedes mover el margen y ver la caída semana por semana. La cifra del pronóstico cambia unos 60 pesos según la versión de las librerías.
+
+![Lo que la gente quería, lo vendido con pronóstico y lo vendido pidiendo lo de la semana pasada](reports/figures/semana_pasada.png)
+
+## Qué haría falta en tu empresa
+
+| Necesitas | Detalle |
+|---|---|
+| Visitas | Fecha, tienda, producto, piezas dejadas y piezas caducadas recogidas |
+| Una marca | Si el producto estaba agotado al llegar. Es el dato que casi nadie anota |
+| Una persona | Quien decide el pedido y puede probarlo en la mitad de las tiendas |
+
+**¿Esto te pasa en tu trabajo?** [Escríbeme](https://jesusrlgonzalez.github.io/landing/productos/).
+
+> **Procedencia.** Versión 2 de un proyecto propio iniciado en octubre de 2026, que antes se llamaba «Predix». El historial conserva las fechas originales; se unificaron los datos del autor.
+
+---
+
+# Detalle técnico
 
 Python (pandas, statsmodels, SciPy) · binomial negativa censurada · simulación de inventario · Streamlit
 
@@ -16,7 +55,7 @@ Python (pandas, statsmodels, SciPy) · binomial negativa censurada · simulació
 
 **Con la regla actual ("surtir hasta X piezas lunes y jueves"), en 6 de cada 10 lunes cada tienda se queda sin leche, pan o huevo antes de cerrar, y al mismo tiempo tira el 3 % del pan. Un pedido calculado con el pronóstico de demanda reduce 46 % el costo de reponer mal y libera 30 % del capital en inventario.**
 
-| Indicador, julio a diciembre 2025 (simulación con la misma demanda) | Regla actual | Predix | Cambio |
+| Indicador, julio a diciembre 2025 (simulación con la misma demanda) | Regla actual | Propuesta | Cambio |
 |---|---|---|---|
 | Unidades que se dejaron de vender | 2,195 | 831 | −62 % |
 | Días con faltante (tienda × producto) | 104 | 74 | −29 % |
@@ -83,9 +122,7 @@ En la ruta simulada incluida (23 tiendas, 5 productos, 12 semanas de visitas lun
 - **Pedido sugerido:** para cada día de pedido, inventario al cierre, demanda esperada hasta la siguiente entrega, nivel objetivo y pedido sugerido frente al de la regla actual. Se descarga en CSV.
 - **Pronóstico:** a 14 días con intervalo de 80 %, por tienda y producto.
 - **Patrones:** día de la semana, quincena y todos los efectos del modelo.
-- **Política de inventario:** simulación de las dos reglas, con un control para cambiar el nivel de servicio de cada producto.
-
-![Tablero: política de inventario](reports/figures/tablero.png)
+- **Política de inventario:** simulación de las dos reglas, con un control para cambiar el nivel de servicio de cada producto, y la comparación con pedir lo de la semana pasada.
 
 ## Cómo ejecutarlo
 
@@ -95,7 +132,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 
 python -m predix.generate          # opcional: regenera data/ (semilla fija)
-pytest                             # 14 pruebas: datos, modelo e inventario
+pytest                             # 19 pruebas: datos, modelo, inventario y semana pasada
 streamlit run streamlit_app.py
 jupyter lab notebooks/analisis_predix.ipynb
 ```
@@ -108,6 +145,7 @@ jupyter lab notebooks/analisis_predix.ipynb
 │   ├── generate.py    # demanda simulada + inventario FIFO con caducidad
 │   ├── model.py       # binomial negativa censurada, pronóstico y métodos de referencia
 │   ├── inventory.py   # regla actual, nivel objetivo dinámico, simulación y ajuste del nivel de servicio
+│   ├── semana_pasada.py  # la regla «lo de la semana pasada», simulada con sus propias ventas
 │   └── plots.py
 ├── data/              # ventas_diarias.csv (10,965 filas) y catalogo.csv
 ├── notebooks/

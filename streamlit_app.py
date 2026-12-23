@@ -1,13 +1,14 @@
-"""Predix · pedido sugerido y pronóstico de demanda: streamlit run streamlit_app.py"""
+"""Balance · pedido sugerido y pronóstico de demanda: streamlit run streamlit_app.py"""
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from predix import inventory as inv
+from predix import semana_pasada as sp
 from predix.config import DATA, REVIEW_DAYS, TRAIN_END
 from predix.model import WEEKDAYS, DemandModel, future_frame, quantile
 
-st.set_page_config(page_title="Predix · abarrotes", page_icon="🛒", layout="wide")
+st.set_page_config(page_title="Balance · cuánto dejar en cada tienda", page_icon="🛒", layout="wide")
 
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a"]
 ACCENT, DIM, CRITICAL = SERIES[0], "#c9c8c1", "#d03b3b"
@@ -60,11 +61,19 @@ def policy_results(overrides):
     return inv.compare_policies(test, model, catalog, service_by_sku=levels)
 
 
+@st.cache_data
+def last_week_results(margin):
+    df, catalog = get_data()
+    model, best = get_evaluation()
+    train, test = df[df["fecha"] <= TRAIN_END], df[df["fecha"] > TRAIN_END].reset_index(drop=True)
+    return sp.compare(test, train, model, catalog, best, margin)
+
+
 df, catalog = get_data()
 model = get_model()
 stores, products = sorted(df["tienda"].unique()), list(catalog["producto"])
 
-st.title("Predix · pedidos y demanda para abarrotes")
+st.title("Balance · ¿cuánto dejo en cada tienda?")
 st.caption("3 tiendas · 5 productos básicos · 2024–2025 · **datos sintéticos** generados con `predix/generate.py`. "
            "Análisis completo en `notebooks/analisis_predix.ipynb`.")
 
@@ -175,3 +184,26 @@ with tab_policy:
     by_product.columns = [f"{labels[a]} · {b}" for a, b in by_product.columns]
     st.dataframe(by_product.style.format("{:,.0f}"))
     st.caption("Costo de reponer mal = margen perdido por faltantes + merma + costo de mantener inventario (25 % anual).")
+
+    st.subheader("¿Y si solo pido lo que vendí la semana pasada?")
+    st.markdown("Es la regla más natural, y se alimenta de sus propios faltantes: si algo se agotó, se vendió de menos, "
+                "y la semana siguiente se pide menos todavía. Prueba si un margen de seguridad lo arregla.")
+    margin = st.select_slider("Margen sobre lo vendido la semana pasada", options=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5],
+                              value=0.0, format_func="{:.0%}".format)
+    totals, weekly = last_week_results(margin)
+    cols = st.columns(3)
+    for col, (rule, label) in zip(cols, ((sp.RULE, "Lo de la semana pasada"), ("Regla actual", "Regla actual"),
+                                         ("Propuesta", "Pedido con pronóstico"))):
+        col.metric(f"Costo de reponer mal · {label}", f"${totals.loc[rule, 'costo_reposicion_mxn']:,.0f}", border=True)
+    fig = go.Figure()
+    for rule, label, color, dash in (("Demanda", "Lo que la gente quería", INK_2, "dot"),
+                                     ("Propuesta", "Vendido con pronóstico", ACCENT, "solid"),
+                                     (sp.RULE, "Vendido con «la semana pasada»", CRITICAL, "solid")):
+        fig.add_scatter(x=weekly.index, y=weekly[rule], mode="lines", name=label, line=dict(color=color, width=2, dash=dash),
+                        customdata=[fecha_es(d) for d in weekly.index],
+                        hovertemplate="Semana del %{customdata}: %{y:,.0f} piezas<extra></extra>")
+    fig.update_xaxes(tickvals=weekly.index[::4], ticktext=[f"{d.day} {MESES[d.month - 1]}" for d in weekly.index[::4]])
+    st.plotly_chart(style(fig, "Piezas por semana, las tres tiendas juntas", yaxis=dict(rangemode="tozero")), theme=None)
+    st.caption("Datos sintéticos. La demanda de los días agotados es una estimación del modelo. Con el mejor margen "
+               "para cada producto, elegido con datos anteriores, esta regla cuesta $54,320: menos que sin margen, "
+               "pero más que la regla actual.")

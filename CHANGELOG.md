@@ -2,6 +2,15 @@
 
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `predix.semana_pasada` and a section in the «Política de inventario» tab: what happens when each order equals last week's sales. The rule is simulated on its own sales, so every shortage lowers the next order. Cost of poor replenishment, July to December 2025: MXN 220,489 without a margin and 54,320 with the best margin per product (chosen on the training period), against 42,119 for the current rule and 22,826 for the proposed one.
+- A test that states a limit: with 3 % of store-product-days sold out, a model without censoring reaches the same saving (MXN 21,401). The READMEs and the project page say so.
+
+### Renamed
+- Repository renamed to `balance-route-orders`; the case and the route app are now called Balance. The Python package and the Hugging Face address keep the name `predix`. The READMEs open with the question, the answer and how it was reached; a short German README was added. No previous figure changes.
+
 ## [1.2.0] - 2026-10-16
 
 ### Added
