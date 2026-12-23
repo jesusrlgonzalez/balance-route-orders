@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or its evidence, please cite it as below."
+title: "Balance: censored demand forecasting and inventory policy for grocery stores"
+type: software
+authors:
+  - family-names: "González"
+    given-names: "Jesús R. L."
+license: MIT
+version: "1.2.0"
+date-released: "2026-10-16"
+repository-code: "https://github.com/jesusrlgonzalez/balance-route-orders"
+url: "https://jesusrlgonzalez.github.io/balance-route-orders/"
+keywords:
+  - demand forecasting
+  - inventory optimization
+  - censored data
+  - retail

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demand and inventory for grocery stores | Jesús R. L. González</title>
+<link rel="icon" href="ruta/icon.svg" type="image/svg+xml">
+<meta name="description" content="Sold-out days hide real demand. A censored demand model recovers it, and an order rule built on that forecast is compared with the owner&#x27;s current rule on the same six months.">
+<meta property="og:title" content="How much do I leave at each store?">
+<meta property="og:description" content="−46 % cost of poor replenishment against the current rule">
+<meta property="og:image" content="https://jesusrlgonzalez.github.io/balance-route-orders/figures/comparacion_politicas.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Señal de campo: tokens del archivo de Figma «Predix · MVP 3», propuesta B */
+:root{--blanco:#FFFFFF;--negro-senal:#0E0F11;--amarillo-vial:#FFD21F;--agotado:#D7261E;--a-favor:#1F7A3D;--gris-texto:#4A4E54;--linea:#C9CDD1;--fondo:#F6F7F5;--salida:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--blanco);color:var(--negro-senal);font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1.0625rem;line-height:1.55;font-variant-numeric:tabular-nums}
+a{color:var(--negro-senal);text-underline-offset:.18em;text-decoration-thickness:1.5px}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--negro-senal);outline-offset:2px;box-shadow:0 0 0 5px var(--amarillo-vial);border-radius:4px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+header.top{margin:0 calc(50% - 50vw);padding:1rem calc(50vw - 50% + 1.25rem);background:var(--negro-senal);color:var(--blanco);font-size:.95rem;font-weight:600;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header.top a{color:var(--blanco);text-decoration:none}
+header.top a:first-child{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:1.25rem;line-height:1}
+header.top a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:3rem;align-items:center;padding:3rem 0}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(2.4rem,5vw,3.6rem);font-weight:700;max-width:18ch}
+h2{font-size:1.75rem;font-weight:700;margin-bottom:1rem}
+.lead{font-size:1.15rem;line-height:1.5;max-width:56ch;margin:1.25rem 0 1.75rem}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{position:relative;display:inline-flex;align-items:center;font-weight:600;font-size:1rem;padding:.8rem 1.15rem;border-radius:4px;text-decoration:none;border:1.5px solid var(--gris-texto);color:var(--negro-senal);background:var(--blanco);transition:transform 100ms var(--salida),background-color 150ms var(--salida)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--amarillo-vial);border-color:var(--amarillo-vial);border-radius:6px;font-size:1.05rem;padding:.95rem 1.3rem}
+.btn.primary:hover{background:#F2C400;border-color:#F2C400}
+.btn.secondary:hover{background:var(--fondo)}
+.tagbox{display:flex;justify-content:center}
+.tag{position:relative;width:min(19rem,100%);background:var(--amarillo-vial);color:var(--negro-senal);padding:1.6rem;border-radius:4px;border-top:10px solid var(--negro-senal)}
+.tag .value{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:clamp(3rem,7vw,4.4rem);line-height:1;display:block}
+.tag .label{display:block;margin-top:.6rem;font-size:1.02rem;line-height:1.4;font-weight:600}
+.tag .note{display:block;margin-top:1rem;padding-top:.75rem;border-top:1.5px solid var(--negro-senal);font-size:.88rem}
+section{padding:2.75rem 0;border-top:1px solid var(--linea)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:0}
+.facts div{padding:1rem;border:1px solid var(--linea);border-radius:4px;background:var(--blanco)}
+.facts dt{font-size:.95rem;font-weight:600;color:var(--gris-texto)}
+.facts dd{margin:.25rem 0 0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:1.45rem;line-height:1.15}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--linea);border-radius:4px}
+figcaption{margin-top:.75rem;color:var(--gris-texto);font-size:.95rem;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3rem}
+ol,ul{margin:0;padding-left:1.3rem}
+li{margin:.35rem 0;max-width:62ch}
+li::marker{color:var(--gris-texto)}
+.demo{background:var(--negro-senal);color:var(--blanco);border-radius:4px;padding:1.75rem;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.demo h2{color:var(--blanco)}
+.demo p{margin:.4rem 0 0;color:#D9DBDE;max-width:52ch}
+footer{padding:2.5rem 0 3rem;border-top:1px solid var(--linea);font-size:.95rem;color:var(--gris-texto)}
+footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:.6rem 0 1.4rem}
+footer a{font-weight:600}
+@media (max-width:760px){.hero,.two{grid-template-columns:1fr;gap:2.25rem}.facts{grid-template-columns:1fr}.tagbox{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a href="https://github.com/jesusrlgonzalez">Jesús R. L. González</a><a href="https://github.com/jesusrlgonzalez/balance-route-orders">Source code on GitHub</a></header>
+<main>
+<div class="hero">
+<div>
+<h1>How much do I leave at each store?</h1>
+<p class="lead">Sold-out days hide real demand. A censored demand model recovers it, and an order rule built on that forecast is compared with the owner&#x27;s current rule on the same six months.</p>
+<div class="actions"><a class="btn primary" href="ruta/">Open the route order app</a><a class="btn secondary" href="https://huggingface.co/spaces/JesusRLGonzalez/predix">Open the analysis demo</a><a class="btn secondary" href="https://github.com/jesusrlgonzalez/balance-route-orders">Read the code</a></div>
+</div>
+<div class="tagbox"><p class="tag"><span class="value">−46 %</span><span class="label">cost of poor replenishment against the current rule</span><span class="note">Synthetic data, 95 % interval −32 % to −58 %</span></p></div>
+</div>
+<section aria-labelledby="result"><h2 id="result">What the result means</h2><dl class="facts"><div><dt>Lost sales</dt><dd>2,195 → 831 units</dd></div><div><dt>Waste</dt><dd>MXN 17,109 → 8,171</dd></div><div><dt>Inventory</dt><dd>30 % less capital tied up</dd></div><div><dt>Forecast</dt><dd>WAPE 22.1 % with almost no bias, against 31.7 % for last week&#x27;s sales</dd></div></dl></section>
+<section aria-labelledby="lastweek"><h2 id="lastweek">Why not just order what sold last week?</h2><p style="max-width:62ch;margin:0">Because a sold-out day records fewer sales than people wanted, so next week&#x27;s order shrinks, and so on. In the simulated stores that rule starts by selling 97 % of what people wanted and ends the year at 63 %. Adding the best safety margin per product helps, but it still costs more than the owner&#x27;s current rule.</p></section>
+<section aria-labelledby="chart"><h2 id="chart" class="visually-plain">The main chart</h2><figure><img src="figures/comparacion_politicas.png" alt="Comparison of the current ordering rule and the proposed policy" loading="lazy"><figcaption>Current rule against the forecast-based policy on the same simulated demand.</figcaption></figure></section>
+<section class="two"><div><h2>How the decision was made</h2><ol><li>Simulated stores with day-of-week, payday, December and price effects.</li><li>Negative binomial demand with stock-outs treated as censored observations.</li><li>Out-of-sample validation against simple forecasts.</li><li>Service level per product chosen by simulation, with a bootstrap interval of the saving.</li></ol></div><div><h2>What it does not claim</h2><ul><li>Synthetic data; figures do not belong to any real business.</li><li>That treating sold-out days as censored is what saves money here: with only 3 % of days sold out, a model that ignores it saves just as much.</li><li>Assumes lost sales without substitution.</li><li>A real store needs its own parameters.</li></ul><p><a href="https://github.com/jesusrlgonzalez/balance-route-orders/blob/main/notebooks/analisis_predix.ipynb">Analysis notebook</a> and full evidence in the repository.</p></div></section>
+<section><div class="demo"><div><h2>Use it on a route</h2><p>Upload the visit history, get the load sheet, and record on the phone, store by store, what was left and what was sold out on arrival. It runs offline in the browser.</p></div><a class="btn primary" href="ruta/">Open the route order app</a></div></section>
+</main>
+<footer><p>Do you have this problem in your company? <a href="https://jesusrlgonzalez.github.io/landing/soluciones/cuanto-producto-dejo-en-cada-tienda/">See what I propose</a> or my <a href="https://jesusrlgonzalez.github.io/landing/productos/">products and services</a> (in Spanish).</p><p>Other projects</p><ul><li><a href="https://jesusrlgonzalez.github.io/aps-failure-intelligence/">APS failure triage</a></li><li><a href="https://jesusrlgonzalez.github.io/steel-plates-quality-mlops/">Steel-plate defect classification</a></li><li><a href="https://jesusrlgonzalez.github.io/predictive-maintenance-survival-cmapss/">Condition-based maintenance</a></li><li><a href="https://jesusrlgonzalez.github.io/predictive-quality-mlops/">Predictive quality on SECOM</a></li><li><a href="https://jesusrlgonzalez.github.io/scrap-copq-analytics/">Scrap and cost of poor quality</a></li></ul><p>Jesús R. L. González, data scientist in manufacturing operations and quality.</p></footer>
+</div>
+</body>
+</html>
